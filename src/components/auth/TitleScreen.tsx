@@ -24,6 +24,7 @@ import {
   Key,
   Terminal,
   Link,
+  Users,
 } from 'lucide-react';
 import { sound } from '../../sound';
 import { PlayerProfile, RaceId, AdminAuthSession, AdminCredentialAccount } from '../../types';
@@ -32,6 +33,13 @@ import { DevelopmentCreditsView } from '../views/DevelopmentCreditsView';
 import { PatchNotesModal } from '../modals/PatchNotesModal';
 import { RootAdminUrlLoginModal } from '../modals/RootAdminUrlLoginModal';
 import { getUiArt } from '../../utils/gameImages';
+import './titleScreen.css';
+
+const TITLE_REALMS = [
+  { name: 'Aetherion Prime', region: 'US-East', ping: 12, value: 'Aetherion Prime (US-East) - 12ms' },
+  { name: 'Beta-Centauri', region: 'EU-Central', ping: 45, value: 'Beta-Centauri (EU-Central) - 45ms' },
+  { name: 'Gamma-Orionis', region: 'Asia-Pacific', ping: 110, value: 'Gamma-Orionis (Asia-Pacific) - 110ms' },
+];
 
 interface TitleScreenProps {
   profile: PlayerProfile;
@@ -107,160 +115,208 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#050b13] text-[#d7e7f5] flex flex-col justify-between relative overflow-x-hidden font-sans select-none">
-      {/* OGame 0.84-inspired deep-space backdrop: original layout and assets, not copied game artwork */}
-      <img
-        src={getUiArt('title_keyart')}
-        alt=""
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+    <div className="ts-root min-h-screen bg-[#03080f] text-[var(--ts-ink)] flex flex-col justify-between relative overflow-hidden font-sans select-none">
+      {/* Backdrop: original key art, drifting slowly, graded darker on the text side */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <img src={getUiArt('title_keyart')} alt="" className="ts-keyart absolute inset-0 w-full h-full object-cover" />
+      </div>
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 pointer-events-none transition-colors duration-700 ${
+          authMode === 'splash' ? 'bg-[#03080f]/20' : 'bg-[#03080f]/75 backdrop-blur-[2px]'
+        }`}
       />
-      <div className="absolute inset-0 bg-[#050b13]/70 pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(34,91,137,0.42)_0%,transparent_52%),radial-gradient(ellipse_at_85%_60%,rgba(19,52,80,0.35)_0%,transparent_50%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#7bb9df0a_1px,transparent_1px),linear-gradient(to_bottom,#7bb9df0a_1px,transparent_1px)] bg-[size:2.5rem_2.5rem] pointer-events-none" />
-      <div className="absolute inset-0 opacity-40 pointer-events-none bg-[radial-gradient(2px_2px_at_15%_24%,#c6e8ff_50%,transparent_100%),radial-gradient(1px_1px_at_72%_18%,#ffffff_50%,transparent_100%),radial-gradient(2px_2px_at_82%_72%,#9fd7ff_50%,transparent_100%),radial-gradient(1px_1px_at_35%_80%,#ffffff_50%,transparent_100%)]" />
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[linear-gradient(90deg,#03080f_0%,#03080fe6_28%,#03080f80_52%,transparent_78%)]" />
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,#03080f_0%,#03080fcc_14%,transparent_42%),linear-gradient(to_bottom,#03080fcc_0%,transparent_16%)]" />
+      <div aria-hidden="true" className="ts-scan absolute inset-0 pointer-events-none" />
 
-      {/* Top Navigation Bar */}
-      <header className="relative z-10 border-b border-[#42617a] px-4 sm:px-6 py-3 flex flex-wrap gap-3 items-center justify-between backdrop-blur-md bg-[#071421]/95 shadow-[0_4px_24px_#0009]">
+      {/* Top bar */}
+      <header className="relative z-10 px-5 sm:px-10 pt-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <img
             src={getUiArt('emblem')}
             alt="Aetherion Expanse emblem"
-            className="w-10 h-10 object-cover border border-[#d4ecfa] shadow-[0_0_18px_#4e9bca66]"
+            className="w-9 h-9 object-cover border border-[var(--ts-line)]"
           />
-          <div>
-            <h1 className="font-black text-sm tracking-[0.22em] text-[#e6f5ff] uppercase">AETHERION EXPANSE</h1>
-            <span className="text-[10px] text-[#8eafc7] font-mono tracking-wider">GALACTIC STRATEGY MMO · ORIGINAL SCI-FI UNIVERSE</span>
+          <div className="leading-tight">
+            <div className="ts-display font-bold text-sm tracking-[0.28em] uppercase">Aetherion</div>
+            <div className="text-[10px] font-mono tracking-[0.24em] text-[var(--ts-dim)] uppercase">Empire at War · v3.5</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-4 sm:gap-6 text-xs font-mono">
-          <div className="hidden sm:flex items-center gap-2 bg-emerald-500/10 text-emerald-400 px-3 py-1 border border-emerald-500/30">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>REALM STATUS: ONLINE</span>
+        <div className="flex items-center gap-2 sm:gap-3 text-[11px] font-mono">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 border border-emerald-400/25 bg-emerald-400/5 text-emerald-300 tracking-wider uppercase">
+            <span className="relative flex w-2 h-2">
+              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
+              <span className="relative w-2 h-2 rounded-full bg-emerald-400" />
+            </span>
+            Realms online
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              sound.play('click');
-              setShowCreditsModal(true);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1 bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all cursor-pointer text-xs"
-            title="View Development Team Credits"
-          >
-            <Award size={13} className="text-amber-400" />
-            <span>Lead Architect: <strong className="text-amber-300">Stephen</strong></span>
-            <span className="text-[9px] font-black uppercase px-1.5 py-0.2 bg-amber-400 text-black ml-1">Credits</span>
-          </button>
-
           <button
             type="button"
             onClick={() => {
               sound.play('click');
               setShowRootAdminModal(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1 bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/50 transition-all cursor-pointer text-xs font-mono font-bold"
+            className="flex items-center gap-1.5 px-3 py-1.5 border border-white/10 text-[var(--ts-dim)] hover:text-amber-300 hover:border-amber-400/50 transition-colors cursor-pointer uppercase tracking-wider"
             title="Root Admin URL Login Terminal"
           >
-            <Key size={13} className="text-amber-400" />
-            <span>Root Admin URL Access</span>
+            <Key size={12} />
+            <span>Admin</span>
           </button>
         </div>
       </header>
 
       {/* Main Content Area */}
-      <main className="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6 my-4">
-        <div className="w-full max-w-5xl">
+      <main className="relative z-10 flex-1 flex items-center justify-center px-5 sm:px-10 py-8">
+        <div className={`w-full ${authMode === 'splash' ? 'max-w-7xl' : 'max-w-5xl'}`}>
 
           {/* 1. SPLASH / HERO MODE */}
           {authMode === 'splash' && (
-            <div className="text-center space-y-7 animate-fade-in max-w-4xl mx-auto py-6 sm:py-10">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#10283b]/90 border border-[#426b88] text-[10px] sm:text-xs font-mono text-[#c3e5fb] tracking-[0.18em] uppercase">
-                <Sparkles size={14} className="text-amber-400" />
-                <span>NEXT-GEN BROWSER MMORPG & AETHERION EXPANSE STRATEGY</span>
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-10 lg:gap-16 items-end">
+              {/* Hero */}
+              <div className="max-w-2xl">
+                <div className="ts-rise flex items-center gap-3 text-[11px] font-mono tracking-[0.3em] uppercase text-[var(--ts-cyan)]" style={{ animationDelay: '0.05s' }}>
+                  <span className="h-px w-10 bg-[var(--ts-cyan)]" />
+                  Season 3.5 · <span className="hidden sm:inline">Browser </span>Strategy MMO
+                </div>
 
-              <h2 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-[0.08em] text-[#e8f6ff] uppercase leading-none drop-shadow-[0_4px_18px_#4f9dce66]">
-                AETHERION EXPANSE
-              </h2>
+                <h1 className="ts-display ts-rise mt-5 font-bold uppercase leading-[0.86] tracking-[0.04em]" style={{ animationDelay: '0.15s' }}>
+                  <span className="block text-[clamp(3.2rem,9vw,7.5rem)] drop-shadow-[0_6px_30px_rgba(80,170,230,0.35)]">Aetherion</span>
+                  <span className="ts-outline block text-[clamp(3.2rem,9vw,7.5rem)]">Expanse</span>
+                </h1>
 
-              <p className="text-sm sm:text-base text-white/70 leading-relaxed">
-                Build your empire among the stars. Expand across galaxies, research advanced technology, command fleets, colonize worlds, and compete for control of the universe.
-              </p>
+                <p className="ts-rise mt-6 max-w-lg text-[15px] sm:text-base leading-relaxed text-[#c3d6e3]" style={{ animationDelay: '0.3s' }}>
+                  Found an empire on a single world. Research, build fleets, colonize across five galaxies,
+                  and hold what you take against every other commander in the realm.
+                </p>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.play('click');
-                    setAuthMode('login');
-                  }}
-                  className="btn-scifi w-full sm:w-auto px-8 py-3.5 bg-gradient-to-b from-[#b8d8ed] to-[#638da9] border border-[#d3ecfa] text-[#071421] font-black text-xs uppercase tracking-[0.16em] hover:brightness-110 transition-colors cursor-pointer shadow-[0_0_22px_#4d9dcc33]"
-                >
-                  Commander Login →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.play('click');
-                    setAuthMode('register');
-                    setRegStep(1);
-                  }}
-                  className="btn-scifi w-full sm:w-auto px-8 py-3.5 bg-gradient-to-b from-[#d4a45c] to-[#8c5d2d] border border-[#f1ca87] text-[#160f07] font-black text-xs uppercase tracking-[0.16em] hover:brightness-110 transition-colors cursor-pointer"
-                >
-                  Register New Empire
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.play('click');
-                    setShowRootAdminModal(true);
-                  }}
-                  className="btn-scifi w-full sm:w-auto px-6 py-3.5 bg-neutral-900 border border-amber-400/50 text-amber-300 font-bold text-xs uppercase tracking-widest hover:bg-neutral-800 transition-colors cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <Key size={14} className="text-amber-400" />
-                  <span>Root Admin URL</span>
-                </button>
+                <div className="ts-rise mt-9 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4" style={{ animationDelay: '0.45s' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.play('click');
+                      setAuthMode('login');
+                    }}
+                    className="ts-cta ts-display group flex items-center justify-center gap-3 px-9 py-4 bg-[linear-gradient(180deg,#9fe3ff,#4fb3e3)] text-[#03121e] font-bold text-sm uppercase tracking-[0.22em] hover:brightness-110 transition cursor-pointer shadow-[0_0_40px_rgba(79,179,227,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ts-cyan)]"
+                  >
+                    Enter the Expanse
+                    <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.play('click');
+                      setAuthMode('register');
+                      setRegStep(1);
+                    }}
+                    className="ts-cut ts-display flex items-center justify-center gap-2 px-7 py-4 border border-[var(--ts-gold)]/60 bg-[#1a1206]/60 text-[var(--ts-gold)] font-semibold text-sm uppercase tracking-[0.2em] hover:bg-[#2a1c08]/80 hover:border-[var(--ts-gold)] transition-colors cursor-pointer backdrop-blur-sm"
+                  >
+                    <Crown size={16} />
+                    Found an Empire
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => {
                     sound.play('success');
                     onQuickStart();
                   }}
-                  className="btn-scifi w-full sm:w-auto px-6 py-3.5 bg-[#123c3c] border border-[#3a9a87] text-[#c8fff0] font-bold text-xs uppercase tracking-[0.16em] hover:bg-[#18534e] transition-colors cursor-pointer"
+                  className="ts-rise mt-5 inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-[var(--ts-dim)] hover:text-white transition-colors cursor-pointer"
+                  style={{ animationDelay: '0.55s' }}
                 >
-                  Quick Play (Guest)
+                  <Rocket size={13} />
+                  <span className="underline decoration-white/20 underline-offset-4">Play as guest</span>
+                  <span className="text-white/30 normal-case tracking-normal">— no account needed</span>
                 </button>
+
+                {/* Stats line */}
+                <dl className="ts-rise mt-12 grid grid-cols-2 sm:grid-cols-4 border-t border-[var(--ts-line)] max-w-xl" style={{ animationDelay: '0.65s' }}>
+                  {[
+                    { v: '499+', l: 'Star systems' },
+                    { v: '5', l: 'Races' },
+                    { v: '9', l: 'Governments' },
+                    { v: '24/7', l: 'Live universe' },
+                  ].map((s, i) => (
+                    <div key={s.l} className={`pt-4 pb-1 ${i > 0 ? 'sm:pl-5 sm:border-l border-[var(--ts-line)]' : ''} ${i % 2 === 1 ? 'pl-5 border-l sm:border-l' : ''}`}>
+                      <dt className="sr-only">{s.l}</dt>
+                      <dd className="ts-display text-2xl font-semibold text-white">{s.v}</dd>
+                      <dd className="text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--ts-dim)] mt-0.5">{s.l}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
 
-              {/* Development Team Credits Link Button */}
-              <div className="flex justify-center pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.play('click');
-                    setShowCreditsModal(true);
-                  }}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-black/40 hover:bg-black/70 border border-white/20 text-xs text-amber-300 font-mono transition-all cursor-pointer uppercase tracking-wider"
-                >
-                  <Award size={13} className="text-amber-400" />
-                  <span>🎬 View Development Team Credits & Accolades</span>
-                </button>
-              </div>
+              {/* Side column: realms + races */}
+              <aside className="ts-rise space-y-4" style={{ animationDelay: '0.75s' }}>
+                <div className="ts-cut bg-[#06111c]/80 border border-[var(--ts-line)] backdrop-blur-md">
+                  <div className="px-4 pt-3.5 pb-2 flex items-center justify-between">
+                    <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[var(--ts-dim)]">Choose a realm</span>
+                    <Globe size={13} className="text-[var(--ts-cyan)]" />
+                  </div>
+                  <ul>
+                    {TITLE_REALMS.map((realm) => (
+                      <li key={realm.value}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.play('click');
+                            setSelectedServer(realm.value);
+                            setAuthMode('login');
+                          }}
+                          className="group w-full flex items-center justify-between gap-3 px-4 py-2.5 border-t border-white/5 text-left hover:bg-white/5 transition-colors cursor-pointer"
+                        >
+                          <span>
+                            <span className="ts-display block text-sm font-semibold text-white group-hover:text-[var(--ts-cyan)] transition-colors">{realm.name}</span>
+                            <span className="block text-[10px] font-mono text-[var(--ts-dim)] uppercase tracking-wider">{realm.region}</span>
+                          </span>
+                          <span className="flex items-center gap-2 text-[11px] font-mono text-[var(--ts-dim)]">
+                            <span className={`w-1.5 h-1.5 rounded-full ${realm.ping < 60 ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                            {realm.ping}ms
+                            <ChevronRight size={14} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition" />
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-              <div className="pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[#42617a] text-xs font-mono text-[#8eafc7]">
-                <div className="p-4 bg-[#0b1c2a]/90 border border-[#2b4b64] shadow-[inset_0_1px_0_#ffffff0a]">
-                  <span className="block text-[#e1f3ff] font-black text-sm tracking-wider">499+</span>
-                  Solar Systems
+                <div className="ts-cut bg-[#06111c]/80 border border-[var(--ts-line)] backdrop-blur-md p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[var(--ts-dim)]">Pick your people</span>
+                    <Users size={13} className="text-[var(--ts-gold)]" />
+                  </div>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {RACES.map((rc) => (
+                      <button
+                        key={rc.id}
+                        type="button"
+                        title={`${rc.name}: ${rc.bonusLabel}`}
+                        aria-label={`Found an empire as ${rc.name}`}
+                        onClick={() => {
+                          sound.play('click');
+                          setSelectedRace(rc.id);
+                          setAuthMode('register');
+                          setRegStep(2);
+                        }}
+                        className="group relative aspect-[3/4] overflow-hidden border border-white/10 hover:border-[var(--ts-gold)] transition-colors cursor-pointer"
+                      >
+                        <img
+                          src={getUiArt(`race_${rc.id}`)}
+                          alt=""
+                          loading="lazy"
+                          className="absolute inset-0 w-full h-full object-cover grayscale-[60%] group-hover:grayscale-0 group-hover:scale-110 transition duration-500"
+                        />
+                        <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[11px] leading-snug text-[var(--ts-dim)]">
+                    Each race brings its own combat edge, vault and fleet doctrine.
+                  </p>
                 </div>
-                <div className="p-3 bg-white/5 border border-white/10">
-                  <span className="block text-white font-bold text-sm">5 RACES & 9 GOVS</span>
-                  Sovereign Models
-                </div>
-                <div className="p-3 bg-white/5 border border-white/10">
-                  <span className="block text-white font-bold text-sm">100% REAL-TIME</span>
-                  Universe Civilization Fleet Engine
-                </div>
-              </div>
+              </aside>
             </div>
           )}
 
@@ -843,19 +899,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
       </main>
 
-      {/* Footer Info */}
-      <footer className="relative z-10 border-t border-white/10 px-6 sm:px-8 py-3.5 flex flex-col lg:flex-row items-center justify-between text-xs text-white/50 font-mono bg-black/85 backdrop-blur-md gap-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-white/80 font-bold">AETHERION EXPANSE: EMPIRE AT WARS</span>
-          <span className="text-white/30 hidden sm:inline">|</span>
-          <span className="hidden sm:inline">BUILD #9825-OG</span>
-          <span className="text-white/30 hidden md:inline">|</span>
-          <span className="hidden md:inline">UID: UC-88942-X9</span>
+      {/* Footer */}
+      <footer className="relative z-10 px-5 sm:px-10 py-4 flex flex-col md:flex-row items-center justify-between gap-3 text-[11px] font-mono text-white/40 border-t border-white/5">
+        <div className="flex items-center gap-3 flex-wrap justify-center">
+          <span className="text-white/60">Aetherion Expanse: Empire at War</span>
+          <span className="hidden sm:inline text-white/20">/</span>
+          <span className="hidden sm:inline">Build #9825-OG</span>
         </div>
 
-        {/* Bottom Right Side Header: Development Team Credit beside Update Info and Patch Info */}
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
-          {/* 1. Development Team Credit */}
+        <nav className="flex items-center gap-1 flex-wrap justify-center">
           <button
             type="button"
             id="titlescreen-dev-credits-btn"
@@ -863,14 +915,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               sound.play('click');
               setShowCreditsModal(true);
             }}
-            className="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 hover:text-amber-200 transition-colors cursor-pointer flex items-center gap-1.5 text-[11px] font-bold shadow-2xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 hover:text-amber-300 transition-colors cursor-pointer"
             title="View full Development Team Credits (Lead Creator: Stephen)"
           >
-            <Award size={13} className="text-amber-400" />
-            <span>Dev Team Credit: <strong className="text-white">Stephen</strong></span>
+            <Award size={12} className="text-amber-400/80" />
+            <span>Credits · Lead Architect <span className="text-white/70">Stephen</span></span>
           </button>
-
-          {/* 2. Update Info */}
+          <span className="text-white/15">|</span>
           <button
             type="button"
             id="titlescreen-update-info-btn"
@@ -879,14 +930,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               setPatchModalTab('update');
               setShowPatchModal(true);
             }}
-            className="px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white/80 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 text-[11px]"
+            className="flex items-center gap-1.5 px-3 py-1.5 hover:text-white transition-colors cursor-pointer"
             title="View Version 3.5.0 Update Information"
           >
-            <Info size={12} className="text-cyan-400" />
-            <span>Update Info</span>
+            <Info size={12} className="text-cyan-400/80" />
+            <span>Update info</span>
           </button>
-
-          {/* 3. Patch Info */}
+          <span className="text-white/15">|</span>
           <button
             type="button"
             id="titlescreen-patch-info-btn"
@@ -895,13 +945,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               setPatchModalTab('patch');
               setShowPatchModal(true);
             }}
-            className="px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white/80 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 text-[11px]"
+            className="flex items-center gap-1.5 px-3 py-1.5 hover:text-white transition-colors cursor-pointer"
             title="View Master Patch Changelog"
           >
-            <Sparkles size={12} className="text-amber-400" />
-            <span>Patch Info</span>
+            <Sparkles size={12} className="text-amber-400/80" />
+            <span>Patch notes</span>
           </button>
-        </div>
+        </nav>
       </footer>
 
       {/* Development Team Credits Modal */}
