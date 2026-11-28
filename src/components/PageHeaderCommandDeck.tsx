@@ -25,8 +25,21 @@ import {
 } from 'lucide-react';
 import { sound } from '../sound';
 import { getUiArt } from '../utils/gameImages';
+import { getPageArt } from '../utils/pageArt';
 import { PlayerProfile, PlayerResources } from '../types';
 import { OGAME_NAV_SECTIONS, OGameNavSection } from './Sidebar';
+
+// Pages that are not in the sidebar menu but still render under this header.
+const OFF_MENU_ROUTES: Record<string, { kicker: string; title: string }> = {
+  'nms-universe': { kicker: 'GALAXY', title: 'Procedural Universe Explorer' },
+  'planetary-invasion': { kicker: 'EMPIRE', title: 'Planetary Invasion' },
+  'dev-credits': { kicker: 'OVERVIEW', title: 'Development Credits' },
+  account: { kicker: 'OFFICERS', title: 'Account Settings' },
+  'account-info': { kicker: 'OFFICERS', title: 'Account Settings' },
+  'cron-logs': { kicker: 'ADMIN', title: 'Cron Scheduler' },
+  'empire-history': { kicker: 'ADMIN', title: 'Empire History Chronicle' },
+  plunge: { kicker: 'EMPIRE', title: 'Colonial Plunge System' },
+};
 
 interface PageHeaderCommandDeckProps {
   activeRoute: string;
@@ -54,6 +67,12 @@ export const PageHeaderCommandDeck: React.FC<PageHeaderCommandDeckProps> = ({
 
   const activeItem = currentSection?.items.find((item) => item.id === activeRoute);
 
+  // Each page has its own banner; fall back to the section banner. Routes reached
+  // outside the menu (footer, in-page links) still get their page art and a title.
+  const bannerArt = getPageArt(activeRoute) ?? (currentSection ? getUiArt(`sections/${currentSection.id}`) : undefined);
+  const bannerKicker = currentSection?.ogameName ?? OFF_MENU_ROUTES[activeRoute]?.kicker ?? 'UNIVERSE COMMAND';
+  const bannerTitle = activeItem?.label ?? currentSection?.label ?? OFF_MENU_ROUTES[activeRoute]?.title;
+
   const SectionIcon = currentSection?.icon || Compass;
 
   const handleTurnClick = (count: number) => {
@@ -69,20 +88,26 @@ export const PageHeaderCommandDeck: React.FC<PageHeaderCommandDeckProps> = ({
       className="border border-[#dedede] bg-white shadow-xs overflow-hidden transition-all duration-200"
     >
       {/* Section key art strip */}
-      {currentSection && (
+      {bannerArt && bannerTitle && (
         <div className="relative h-24 sm:h-32 overflow-hidden border-b border-[#111111]">
           <img
-            src={getUiArt(`sections/${currentSection.id}`)}
+            key={bannerArt}
+            src={bannerArt}
             alt=""
+            onError={(e) => {
+              // Missing page art: show the section banner instead of a broken image.
+              const fallback = currentSection ? getUiArt(`sections/${currentSection.id}`) : '';
+              if (fallback && e.currentTarget.src !== new URL(fallback, window.location.href).href) e.currentTarget.src = fallback;
+            }}
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#050b13]/85 via-[#050b13]/30 to-transparent" />
           <div className="absolute left-4 bottom-3 text-white">
             <div className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-amber-300">
-              {currentSection.ogameName}
+              {bannerKicker}
             </div>
             <div className="text-lg sm:text-2xl font-black uppercase tracking-wide drop-shadow">
-              {activeItem?.label ?? currentSection.label}
+              {bannerTitle}
             </div>
           </div>
         </div>

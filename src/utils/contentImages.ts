@@ -12,7 +12,7 @@ const AVAILABLE: Record<string, readonly string[]> = {
   system_lords: ['lord_anubis', 'lord_apophis', 'lord_baal', 'lord_cronus', 'lord_nirrti', 'lord_ra', 'lord_sokar', 'lord_yu'],
   tech_classes: ['armor_and_hull', 'deflector_shields', 'directed_energy', 'explosive_ordnance', 'kinetic_ballistics', 'nanite_cybernetics', 'resource_engineering', 'signature_and_stealth', 'warp_and_navigation'],
   unit_classes: ['battleship', 'carrier', 'defense_satellite', 'destroyer', 'heavy_frigate', 'industrial_hauler', 'light_interceptor', 'stealth_recon', 'super_capital'],
-  workforce_branches: ['civilian_production', 'espionage', 'frontline', 'naquadah_mining', 'orbital_defense', 'untrained'],
+  workforce_branches: ['civilian_production', 'espionage', 'frontline', 'government', 'naquadah_mining', 'orbital_defense', 'untrained'],
 };
 
 const LOOKUP = new Map(Object.entries(AVAILABLE).map(([c, ids]) => [c, new Set(ids)]));
