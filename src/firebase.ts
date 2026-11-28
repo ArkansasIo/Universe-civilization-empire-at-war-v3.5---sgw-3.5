@@ -103,8 +103,10 @@ async function testConnection() {
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
+    // Offline is a supported mode: progress is kept in localStorage and synced
+    // when Firestore becomes reachable, so this is a warning, not an error.
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+      console.warn('Firestore unreachable; running in offline mode. Progress is saved locally.');
     }
   }
 }

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { ViewErrorBoundary, ViewLoading } from './components/ViewBoundary';
 import { ShieldAlert, Key } from 'lucide-react';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
@@ -107,75 +108,75 @@ import {
 } from './data/ogameAdminData';
 
 // Views
-import { DashboardView } from './components/views/DashboardView';
-import { ResourcesView } from './components/views/ResourcesView';
-import { StashVaultsView } from './components/views/StashVaultsView';
-import { IncomeView } from './components/views/IncomeView';
-import { MilitaryScoresView } from './components/views/MilitaryScoresView';
-import { CombatView } from './components/views/CombatView';
-import { SpyView } from './components/views/SpyView';
-import { AttackLogView } from './components/views/AttackLogView';
-import { ArmoryView } from './components/views/ArmoryView';
-import { TrainingView } from './components/views/TrainingView';
-import { TechnologyView } from './components/views/TechnologyView';
-import { IntelligenceView } from './components/views/IntelligenceView';
-import { MarketView } from './components/views/MarketView';
-import { RankingsView } from './components/views/RankingsView';
-import { PlanetsView } from './components/views/PlanetsView';
-import { MothershipView } from './components/views/MothershipView';
-import { AccountView } from './components/views/AccountView';
-import { CronSystemView } from './components/views/CronSystemView';
-import { TechTreeView } from './components/views/TechTreeView';
-import { ResearchLibraryView } from './components/views/ResearchLibraryView';
-import { FactoryView } from './components/views/FactoryView';
-import { ShipyardView } from './components/views/ShipyardView';
-import { DefenseView } from './components/views/DefenseView';
-import { ExpeditionView } from './components/views/ExpeditionView';
-import { MegastructureView } from './components/views/MegastructureView';
-import { UniverseView } from './components/views/UniverseView';
+const DashboardView = lazy(() => import('./components/views/DashboardView').then((m) => ({ default: m.DashboardView })));
+const ResourcesView = lazy(() => import('./components/views/ResourcesView').then((m) => ({ default: m.ResourcesView })));
+const StashVaultsView = lazy(() => import('./components/views/StashVaultsView').then((m) => ({ default: m.StashVaultsView })));
+const IncomeView = lazy(() => import('./components/views/IncomeView').then((m) => ({ default: m.IncomeView })));
+const MilitaryScoresView = lazy(() => import('./components/views/MilitaryScoresView').then((m) => ({ default: m.MilitaryScoresView })));
+const CombatView = lazy(() => import('./components/views/CombatView').then((m) => ({ default: m.CombatView })));
+const SpyView = lazy(() => import('./components/views/SpyView').then((m) => ({ default: m.SpyView })));
+const AttackLogView = lazy(() => import('./components/views/AttackLogView').then((m) => ({ default: m.AttackLogView })));
+const ArmoryView = lazy(() => import('./components/views/ArmoryView').then((m) => ({ default: m.ArmoryView })));
+const TrainingView = lazy(() => import('./components/views/TrainingView').then((m) => ({ default: m.TrainingView })));
+const TechnologyView = lazy(() => import('./components/views/TechnologyView').then((m) => ({ default: m.TechnologyView })));
+const IntelligenceView = lazy(() => import('./components/views/IntelligenceView').then((m) => ({ default: m.IntelligenceView })));
+const MarketView = lazy(() => import('./components/views/MarketView').then((m) => ({ default: m.MarketView })));
+const RankingsView = lazy(() => import('./components/views/RankingsView').then((m) => ({ default: m.RankingsView })));
+const PlanetsView = lazy(() => import('./components/views/PlanetsView').then((m) => ({ default: m.PlanetsView })));
+const MothershipView = lazy(() => import('./components/views/MothershipView').then((m) => ({ default: m.MothershipView })));
+const AccountView = lazy(() => import('./components/views/AccountView').then((m) => ({ default: m.AccountView })));
+const CronSystemView = lazy(() => import('./components/views/CronSystemView').then((m) => ({ default: m.CronSystemView })));
+const TechTreeView = lazy(() => import('./components/views/TechTreeView').then((m) => ({ default: m.TechTreeView })));
+const ResearchLibraryView = lazy(() => import('./components/views/ResearchLibraryView').then((m) => ({ default: m.ResearchLibraryView })));
+const FactoryView = lazy(() => import('./components/views/FactoryView').then((m) => ({ default: m.FactoryView })));
+const ShipyardView = lazy(() => import('./components/views/ShipyardView').then((m) => ({ default: m.ShipyardView })));
+const DefenseView = lazy(() => import('./components/views/DefenseView').then((m) => ({ default: m.DefenseView })));
+const ExpeditionView = lazy(() => import('./components/views/ExpeditionView').then((m) => ({ default: m.ExpeditionView })));
+const MegastructureView = lazy(() => import('./components/views/MegastructureView').then((m) => ({ default: m.MegastructureView })));
+const UniverseView = lazy(() => import('./components/views/UniverseView').then((m) => ({ default: m.UniverseView })));
 import { Footer } from './components/Footer';
 import { TitleScreen } from './components/auth/TitleScreen';
-import { PlanetaryPowerView } from './components/views/PlanetaryPowerView';
-import { SpaceStationView } from './components/views/SpaceStationView';
-import { MoonBaseView } from './components/views/MoonBaseView';
-import { BankVaultView } from './components/views/BankVaultView';
-import { EveBlueprintsView } from './components/views/EveBlueprintsView';
-import { TechArchiveView } from './components/views/TechArchiveView';
-import { TemperingForgeView } from './components/views/TemperingForgeView';
-import { ConstructionYardView } from './components/views/ConstructionYardView';
-import { NMSUniverseView } from './components/views/NMSUniverseView';
-import { UnitRoster90View } from './components/views/UnitRoster90View';
-import { StargateNetworkView } from './components/views/StargateNetworkView';
-import { StargateRelicsView } from './components/views/stargate/StargateRelicsView';
-import { GateTokensSystemView } from './components/views/stargate/GateTokensSystemView';
-import { TurnSystemView } from './components/views/TurnSystemView';
-import { PlanetaryInvasionView } from './components/views/PlanetaryInvasionView';
-import { StoreBattlePassView } from './components/views/StoreBattlePassView';
-import { AccountProfilesView } from './components/views/AccountProfilesView';
-import { CommanderSystemView } from './components/views/CommanderSystemView';
-import { ProfileSystemView } from './components/views/ProfileSystemView';
-import { MMORPGOgameView } from './components/views/MMORPGOgameView';
-import { HyperspaceView } from './components/views/HyperspaceView';
-import { StellarEncyclopediaView } from './components/views/StellarEncyclopediaView';
-import { StargateNpcRacesView } from './components/views/StargateNpcRacesView';
-import { StargateSystemLordsPvEView } from './components/views/StargateSystemLordsPvEView';
-import { AdminControlPanelView } from './components/views/AdminControlPanelView';
-import { ShipFittingView } from './components/views/ShipFittingView';
-import { CivilizationView } from './components/views/CivilizationView';
-import { GovernmentSystemView } from './components/views/GovernmentSystemView';
+const PlanetaryPowerView = lazy(() => import('./components/views/PlanetaryPowerView').then((m) => ({ default: m.PlanetaryPowerView })));
+const SpaceStationView = lazy(() => import('./components/views/SpaceStationView').then((m) => ({ default: m.SpaceStationView })));
+const MoonBaseView = lazy(() => import('./components/views/MoonBaseView').then((m) => ({ default: m.MoonBaseView })));
+const BankVaultView = lazy(() => import('./components/views/BankVaultView').then((m) => ({ default: m.BankVaultView })));
+const EveBlueprintsView = lazy(() => import('./components/views/EveBlueprintsView').then((m) => ({ default: m.EveBlueprintsView })));
+const TechArchiveView = lazy(() => import('./components/views/TechArchiveView').then((m) => ({ default: m.TechArchiveView })));
+const TemperingForgeView = lazy(() => import('./components/views/TemperingForgeView').then((m) => ({ default: m.TemperingForgeView })));
+const ConstructionYardView = lazy(() => import('./components/views/ConstructionYardView').then((m) => ({ default: m.ConstructionYardView })));
+const NMSUniverseView = lazy(() => import('./components/views/NMSUniverseView').then((m) => ({ default: m.NMSUniverseView })));
+const UnitRoster90View = lazy(() => import('./components/views/UnitRoster90View').then((m) => ({ default: m.UnitRoster90View })));
+const StargateNetworkView = lazy(() => import('./components/views/StargateNetworkView').then((m) => ({ default: m.StargateNetworkView })));
+const StargateRelicsView = lazy(() => import('./components/views/stargate/StargateRelicsView').then((m) => ({ default: m.StargateRelicsView })));
+const GateTokensSystemView = lazy(() => import('./components/views/stargate/GateTokensSystemView').then((m) => ({ default: m.GateTokensSystemView })));
+const TurnSystemView = lazy(() => import('./components/views/TurnSystemView').then((m) => ({ default: m.TurnSystemView })));
+const PlanetaryInvasionView = lazy(() => import('./components/views/PlanetaryInvasionView').then((m) => ({ default: m.PlanetaryInvasionView })));
+const StoreBattlePassView = lazy(() => import('./components/views/StoreBattlePassView').then((m) => ({ default: m.StoreBattlePassView })));
+const AccountProfilesView = lazy(() => import('./components/views/AccountProfilesView').then((m) => ({ default: m.AccountProfilesView })));
+const CommanderSystemView = lazy(() => import('./components/views/CommanderSystemView').then((m) => ({ default: m.CommanderSystemView })));
+const ProfileSystemView = lazy(() => import('./components/views/ProfileSystemView').then((m) => ({ default: m.ProfileSystemView })));
+const MMORPGOgameView = lazy(() => import('./components/views/MMORPGOgameView').then((m) => ({ default: m.MMORPGOgameView })));
+const HyperspaceView = lazy(() => import('./components/views/HyperspaceView').then((m) => ({ default: m.HyperspaceView })));
+const StellarEncyclopediaView = lazy(() => import('./components/views/StellarEncyclopediaView').then((m) => ({ default: m.StellarEncyclopediaView })));
+const StargateNpcRacesView = lazy(() => import('./components/views/StargateNpcRacesView').then((m) => ({ default: m.StargateNpcRacesView })));
+const StargateSystemLordsPvEView = lazy(() => import('./components/views/StargateSystemLordsPvEView').then((m) => ({ default: m.StargateSystemLordsPvEView })));
+const AdminControlPanelView = lazy(() => import('./components/views/AdminControlPanelView').then((m) => ({ default: m.AdminControlPanelView })));
+const ShipFittingView = lazy(() => import('./components/views/ShipFittingView').then((m) => ({ default: m.ShipFittingView })));
+const CivilizationView = lazy(() => import('./components/views/CivilizationView').then((m) => ({ default: m.CivilizationView })));
+const GovernmentSystemView = lazy(() => import('./components/views/GovernmentSystemView').then((m) => ({ default: m.GovernmentSystemView })));
 import { DevelopmentCreditsView } from './components/views/DevelopmentCreditsView';
-import { DiplomacyView } from './components/views/DiplomacyView';
-import { MissionsView } from './components/views/MissionsView';
-import { GalacticNewsView } from './components/views/GalacticNewsView';
-import { CodexDocumentationView } from './components/views/CodexDocumentationView';
+const DiplomacyView = lazy(() => import('./components/views/DiplomacyView').then((m) => ({ default: m.DiplomacyView })));
+const MissionsView = lazy(() => import('./components/views/MissionsView').then((m) => ({ default: m.MissionsView })));
+const GalacticNewsView = lazy(() => import('./components/views/GalacticNewsView').then((m) => ({ default: m.GalacticNewsView })));
+const CodexDocumentationView = lazy(() => import('./components/views/CodexDocumentationView').then((m) => ({ default: m.CodexDocumentationView })));
 import { applyThemeToDOM, getActiveThemeId } from './config/themeConfig';
-import { AICSystemView } from './components/views/AICSystemView';
-import { MasterUpgradesView } from './components/views/MasterUpgradesView';
-import { NemesisSystemView } from './components/views/NemesisSystemView';
-import { AddWorldsUniverseBossView } from './components/views/AddWorldsUniverseBossView';
+const AICSystemView = lazy(() => import('./components/views/AICSystemView').then((m) => ({ default: m.AICSystemView })));
+const MasterUpgradesView = lazy(() => import('./components/views/MasterUpgradesView').then((m) => ({ default: m.MasterUpgradesView })));
+const NemesisSystemView = lazy(() => import('./components/views/NemesisSystemView').then((m) => ({ default: m.NemesisSystemView })));
+const AddWorldsUniverseBossView = lazy(() => import('./components/views/AddWorldsUniverseBossView').then((m) => ({ default: m.AddWorldsUniverseBossView })));
 import { LiveSystemRouteBar } from './components/LiveSystemRouteBar';
 import { PageHeaderCommandDeck } from './components/PageHeaderCommandDeck';
-import { WorkforceAcademyView } from './components/views/WorkforceAcademyView';
+const WorkforceAcademyView = lazy(() => import('./components/views/WorkforceAcademyView').then((m) => ({ default: m.WorkforceAcademyView })));
 import {
   WorkforceAcademyState,
   DEFAULT_WORKFORCE_ACADEMY_STATE,
@@ -3275,6 +3276,8 @@ export default function App() {
             />
 
             {/* View Routers */}
+            <ViewErrorBoundary key={activeRoute}>
+            <Suspense fallback={<ViewLoading />}>
             {activeRoute === 'dashboard' && (
               <DashboardView
                 profile={profile}
@@ -4134,6 +4137,8 @@ export default function App() {
             {activeRoute === 'codex-doc' && (
               <CodexDocumentationView />
             )}
+            </Suspense>
+            </ViewErrorBoundary>
           </div>
         </main>
         <Footer
