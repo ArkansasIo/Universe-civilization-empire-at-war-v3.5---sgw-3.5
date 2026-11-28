@@ -1,0 +1,81 @@
+/* Title screen: cinematic splash styling */
+@import "@fontsource/chakra-petch/500.css";
+@import "@fontsource/chakra-petch/600.css";
+@import "@fontsource/chakra-petch/700.css";
+
+.ts-root {
+  --ts-ink: #e9f4fb;
+  --ts-dim: #8fb0c6;
+  --ts-line: rgba(143, 196, 230, 0.22);
+  --ts-cyan: #6fd3ff;
+  --ts-gold: #f0b65a;
+}
+
+.ts-display {
+  font-family: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Slow drift on the key art */
+.ts-keyart {
+  animation: ts-drift 48s ease-in-out infinite alternate;
+  transform-origin: 70% 40%;
+}
+@keyframes ts-drift {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to   { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+
+/* Outlined second line of the wordmark */
+.ts-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(233, 244, 251, 0.85);
+}
+
+/* Staggered entrance */
+.ts-rise {
+  opacity: 0;
+  animation: ts-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes ts-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Primary CTA: clipped corner + sweep */
+.ts-cta {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  overflow: hidden;
+}
+.ts-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+.ts-cta:hover::after,
+.ts-cta:focus-visible::after {
+  transform: translateX(120%);
+}
+
+.ts-cut {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+/* Scanline over the whole scene, very faint */
+.ts-scan {
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-keyart,
+  .ts-rise {
+    animation: none;
+    opacity: 1;
+  }
+  .ts-cta::after {
+    transition: none;
+  }
+}

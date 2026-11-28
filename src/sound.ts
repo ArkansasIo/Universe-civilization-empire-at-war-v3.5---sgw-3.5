@@ -292,14 +292,14 @@ class SoundController {
     if (!this.enabled) return;
 
     const fileMap: Partial<Record<SoundEffect, string>> = {
-      click: '/audio/ui_click.wav',
-      confirm: '/audio/ui_confirm.wav',
-      warning: '/audio/ui_warning.wav',
-      combat: '/audio/combat_alert.wav',
-      success: '/audio/mission_success.wav',
-      research: '/audio/research_complete.wav',
-      trade: '/audio/market_trade.wav',
-      ping: '/audio/notification_ping.wav',
+      click: `${import.meta.env.BASE_URL}audio/ui_click.wav`,
+      confirm: `${import.meta.env.BASE_URL}audio/ui_confirm.wav`,
+      warning: `${import.meta.env.BASE_URL}audio/ui_warning.wav`,
+      combat: `${import.meta.env.BASE_URL}audio/combat_alert.wav`,
+      success: `${import.meta.env.BASE_URL}audio/mission_success.wav`,
+      research: `${import.meta.env.BASE_URL}audio/research_complete.wav`,
+      trade: `${import.meta.env.BASE_URL}audio/market_trade.wav`,
+      ping: `${import.meta.env.BASE_URL}audio/notification_ping.wav`,
     };
 
     const url = fileMap[soundName];
